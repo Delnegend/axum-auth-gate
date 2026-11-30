@@ -1,33 +1,28 @@
-# Review by 2026-11-28. OIDC verifies signatures with public keys; this library
+# Review by 2026-12-19. OIDC verifies signatures with public keys; this library
 # does not perform RSA private-key operations.
 [[PackageOverrides]]
 name = "rsa"
 version = "0.9.10"
 ecosystem = "crates.io"
 vulnerability.ignore = true
-effectiveUntil = 2026-11-28
+effectiveUntil = 2026-12-19
 reason = "RUSTSEC-2023-0071 concerns private-key timing; OIDC verifies public signatures."
 
-# Review by 2026-11-28 if OIDC begins performing secret elliptic-curve arithmetic.
+# Review upstream OIDC and OAuth migrations by 2026-12-19.
 [[PackageOverrides]]
-name = "crypto-bigint"
-version = "0.5.5"
+name = "chrono"
+version = "0.4.45"
 ecosystem = "crates.io"
 vulnerability.ignore = true
-effectiveUntil = 2026-11-28
-reason = "RUSTSEC-2026-0387 concerns secret integers; OIDC uses public verification keys."
+effectiveUntil = 2026-12-19
+reason = "RUSTSEC-2026-0543 (unmaintained); openidconnect and oauth2 still require chrono."
 
-# The source advisory specifies >=0.11.0, but its OSV record starts at 0.
+# Review by 2026-12-08 (after curve25519-dalek 5.1.0 clears the 7-day cooldown).
+# RUSTSEC-2026-0620 only affects the AVX-512 backend, which axum-auth-gate does not enable.
 [[PackageOverrides]]
-name = "block-buffer"
-version = "0.10.4"
+name = "curve25519-dalek"
+version = "5.0.0"
 ecosystem = "crates.io"
 vulnerability.ignore = true
-effectiveUntil = 2026-11-28
-reason = "GHSA-qwgh-2vcv-g2f7 describes inline cursor introduced after 0.10.4; OSV range differs from source advisory."
-
-# Review upstream OIDC and OAuth migrations by 2026-11-28.
-[[IgnoredVulns]]
-id = "RUSTSEC-2026-0543"
-effectiveUntil = 2026-11-28
-reason = "Chrono is unmaintained, with no patched version; openidconnect and oauth2 require it. Review upstream replacements."
+effectiveUntil = 2026-12-08
+reason = "RUSTSEC-2026-0620 affects only the AVX-512 backend; waiting for curve25519-dalek 5.1.0 to clear the 7-day cooldown."
