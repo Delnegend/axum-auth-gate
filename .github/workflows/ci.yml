@@ -31,6 +31,6 @@ jobs:
 
   scan:
     name: Scan
-    uses: Delnegend/actions/.github/workflows/scan.yml@c3ada10e4d92c2ba9c6b8353268581ebb8161000 # v1
+    uses: Delnegend/actions/.github/workflows/scan.yml@43dca65c12de124702c57d313edccd28be409740 # v1
     permissions:
       contents: read
