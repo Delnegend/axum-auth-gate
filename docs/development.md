@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-Install Rust and Cargo with the `rustfmt` and `clippy` components, `just`, and Python 3.11 or newer. Cargo 1.100 or newer is required to enforce the configured 14-day registry publish-age quarantine; older Cargo versions do not enforce it. The shared dependency-update workflow skips Cargo updates when it cannot enforce the cooldown.
+Install Rust and Cargo with the `rustfmt` and `clippy` components, `just`, and Python 3.11 or newer. Cargo 1.100 or newer is required to enforce the configured 7-day registry publish-age quarantine; older Cargo versions do not enforce it. The shared dependency-update workflow skips Cargo updates when it cannot enforce the cooldown.
 
 ## Checks
 
