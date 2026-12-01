@@ -36,6 +36,7 @@ use tokio::sync::Mutex;
 
 /// OIDC authorization callback and identity verification.
 mod callback;
+/// Authentication configuration and identity verification errors.
 mod error;
 pub use error::Error;
 
@@ -150,6 +151,7 @@ enum Mode {
         username: String,
         /// Expected Basic password.
         password: String,
+        /// Realm advertised in the authentication challenge.
         realm: String,
     },
     /// OIDC authorization-code flow and session state.
@@ -247,17 +249,26 @@ pub struct AuthConfig {
 pub enum AuthMode {
     /// HTTP Basic authentication.
     Basic {
+        /// Username accepted by protected routes.
         username: String,
+        /// Password accepted by protected routes.
         password: String,
+        /// Realm advertised in the authentication challenge.
         realm: String,
     },
     /// OIDC authorization-code authentication.
     Oidc {
+        /// Provider issuer URL used for discovery.
         issuer: String,
+        /// Client identifier registered with the provider.
         client_id: String,
+        /// Client secret registered with the provider.
         client_secret: String,
+        /// Public URL receiving the authorization callback.
         redirect_url: String,
+        /// Email addresses permitted when the provider verifies the email claim.
         allowed_emails: Vec<String>,
+        /// Provider group claims permitted to sign in.
         allowed_groups: Vec<String>,
     },
 }
@@ -290,6 +301,7 @@ fn safe_url(value: &str) -> Result<reqwest::Url, Error> {
     Ok(url)
 }
 
+/// Validates Basic credentials and builds the authentication mode.
 fn basic_mode(username: String, password: String, realm: String) -> Result<Mode, Error> {
     if username.trim().is_empty() || password.trim().is_empty() || realm.trim().is_empty() {
         return Err(Error::BlankBasicCredentials);
@@ -469,9 +481,11 @@ fn equal(a: &[u8], b: &[u8]) -> bool {
     difference == 0
 }
 
+/// Request-origin and authentication middleware.
 mod middleware_auth;
 use middleware_auth::authenticate;
 
+/// Authentication behavior and security regression tests.
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 mod tests;

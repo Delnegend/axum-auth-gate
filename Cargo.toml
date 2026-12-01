@@ -34,9 +34,13 @@ lto = "thin"
 codegen-units = 1
 strip = "symbols"
 
+[lints.rust]
+missing_docs = "deny"
+
 [lints.clippy]
 pedantic = { level = "deny", priority = -1 }
 nursery = { level = "deny", priority = -1 }
+missing_docs_in_private_items = "deny"
 unwrap_used = "deny"
 expect_used = "deny"
 indexing_slicing = "deny"
