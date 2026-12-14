@@ -26,70 +26,15 @@ jobs:
     uses: ./.github/workflows/ci.yml
 
   prepare:
-    name: Prepare release
+    name: Prepare (bump, tag, push)
     needs: gate
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    outputs:
-      ref: ${{ steps.resolve.outputs.ref }}
-      version: ${{ steps.resolve.outputs.version }}
-      publish: ${{ steps.resolve.outputs.publish }}
-      skip: ${{ steps.resolve.outputs.skip }}
-    steps:
-      - name: Require main
-        shell: bash
-        env:
-          BRANCH_REF: ${{ github.ref }}
-        run: '[[ "$BRANCH_REF" == refs/heads/main ]] || { echo "::error::Dispatch releases from main"; exit 1; }'
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: true
-          fetch-depth: 0
-      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
-      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
-      - name: Calculate next version
-        id: semver
-        if: inputs.ref == ''
-        uses: ietf-tools/semver-action@46feaa27e7375da0e3d602721e9fb9573598b880 # v1
-        with:
-          token: ${{ github.token }}
-          fallbackTag: v0.0.0
-          noNewCommitBehavior: silent
-          noVersionBumpBehavior: patch
-      - name: Preview new release
-        if: inputs.dry-run && inputs.ref == ''
-        shell: bash
-        env:
-          NEXT: ${{ steps.semver.outputs.nextStrict }}
-          BUMP: ${{ steps.semver.outputs.bump }}
-        run: |
-          latest=$(git for-each-ref --count=1 --sort=-version:refname --format='%(refname:short)' 'refs/tags/v[0-9]*')
-          current=$(just version get)
-          if [ -n "$latest" ] && python3 -c 'import sys; a,b=sys.argv[1:]; sys.exit(tuple(map(int,a.split("."))) <= tuple(map(int,b.removeprefix("v").split("."))))' "$current" "$latest"; then
-            echo "Would tag and publish v$current (manifest is ahead of $latest)."
-          elif [ -z "$NEXT" ] || [ "$BUMP" = none ]; then
-            echo "No version bump is needed."
-          else
-            echo "Would bump, tag, and publish v$NEXT."
-          fi
-      - name: Preview ref dispatch
-        if: inputs.dry-run && inputs.ref != ''
-        shell: bash
-        env:
-          REF: ${{ inputs.ref }}
-        run: echo "Would package $REF and publish only if it is a release tag; no changes made."
-      - name: Resolve release
-        id: resolve
-        if: ${{ !inputs.dry-run }}
-        uses: Delnegend/actions/resolve-release@cc01ad7470776ce23b38f14823a86d560e2d592e # version-set support
-        with:
-          ref: ${{ inputs.ref }}
-          dry-run: ${{ inputs.dry-run }}
-          gate-sha: ${{ github.sha }}
-          semver-bump: ${{ steps.semver.outputs.bump }}
-          semver-current: ${{ steps.semver.outputs.current }}
-          semver-next: ${{ steps.semver.outputs.next }}
-          semver-next-strict: ${{ steps.semver.outputs.nextStrict }}
+    uses: Delnegend/actions/.github/workflows/reusable-release-prepare.yml@main  # nosemgrep
+    permissions:
+      contents: write
+    with:
+      ref: ${{ inputs.ref }}
+      dry-run: ${{ inputs.dry-run }}
+      rust: stable
 
   package:
     name: Package crate
@@ -102,7 +47,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ needs.prepare.outputs.ref }}
-      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+      - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249 # stable
       - name: Verify release version
         if: needs.prepare.outputs.publish == 'true'
         shell: bash
@@ -128,7 +73,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ needs.prepare.outputs.ref }}
-      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+      - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249 # stable
       - name: Authenticate with crates.io
         id: crates-auth
         uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
@@ -145,14 +90,14 @@ jobs:
             *) echo "::error::Could not check crate version (HTTP $status)"; exit 1 ;;
           esac
 
-  github-release:
+  publish:
     name: Publish GitHub release
     needs: [prepare, publish-crate]
     if: needs.prepare.outputs.skip != 'true' && needs.prepare.outputs.publish == 'true' && !inputs.dry-run
     runs-on: ubuntu-slim
     steps:
       - name: Publish release
-        uses: Delnegend/actions/publish-release@cc01ad7470776ce23b38f14823a86d560e2d592e # v1
+        uses: Delnegend/actions/publish-release@main  # nosemgrep
         with:
           ref: ${{ needs.prepare.outputs.ref }}
           publish: 'true'
