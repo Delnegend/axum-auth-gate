@@ -1,18 +1,18 @@
-# Review by 2026-12-19. OIDC verifies signatures with public keys; this library
+# Review by 2027-01-19. OIDC verifies signatures with public keys; this library
 # does not perform RSA private-key operations.
 [[PackageOverrides]]
 name = "rsa"
 version = "0.9.10"
 ecosystem = "crates.io"
 vulnerability.ignore = true
-effectiveUntil = 2026-12-19
+effectiveUntil = 2027-01-19
 reason = "RUSTSEC-2023-0071 concerns private-key timing; OIDC verifies public signatures."
 
-# Review upstream OIDC and OAuth migrations by 2026-12-19.
+# Review upstream OIDC and OAuth migrations by 2027-01-19.
 [[PackageOverrides]]
 name = "chrono"
-version = "0.4.45"
+version = "0.4.46"
 ecosystem = "crates.io"
 vulnerability.ignore = true
-effectiveUntil = 2026-12-19
+effectiveUntil = 2027-01-19
 reason = "RUSTSEC-2026-0543 (unmaintained); openidconnect and oauth2 still require chrono."
