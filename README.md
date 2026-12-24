@@ -5,7 +5,7 @@
 **Protect selected Axum routes with a password or an identity provider, without building sign-in yourself.**
 
 [![CI](https://badgers.space/github/checks/Delnegend/axum-auth-gate/main?corner_radius=0&label=build)](https://github.com/Delnegend/axum-auth-gate/actions)
-[![License](https://badgers.space/badge/license/MIT%20%7C%20Apache-2.0/007ec6?corner_radius=0)](LICENSE-MIT)
+[![License](https://badgers.space/badge/license/MIT%20%7C%20Apache-2.0/007ec6?corner_radius=0)](LICENSE)
 [![Crates.io](https://badgers.space/crates/version/axum-auth-gate?corner_radius=0&color=ea7233)](https://crates.io/crates/axum-auth-gate)
 
 </div>
@@ -74,4 +74,4 @@ For identity-provider sign-in instead, see the [OIDC example](docs/configuration
 
 ## License
 
-Dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
+Dual-licensed under [MIT or Apache-2.0](LICENSE), at your option.
